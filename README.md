@@ -1,57 +1,67 @@
-# Enable Chrome AI ✨
+# Enable Chrome AI
 
-Researched and scripted by [lcandy2](https://twitter.com/vanillaCitron).
+一个用于启用 Chrome 内置 AI 能力的小工具仓库，包含源码与 macOS App 打包脚本。
 
-[![Twitter](https://img.shields.io/twitter/follow/vanillaCitron)](https://twitter.com/vanillaCitron)
+## 用户怎么用
 
+### 方式一：直接运行源码
 
-English | [中文](README.zh.md)
+```bash
+cd source
+uv sync
+uv run main.py
+```
 
-Enable Gemini in Chrome, AI Powered History search, and DevTools AI Innovations in Google Chrome—without cleaning data or reinstalling.
+运行过程中会询问是否先关闭 Chrome；脚本会按你的选择执行并在结束后输出结果。
 
-<img width="512" alt="Google Chrome Gemini in Chrome" src="https://github.com/user-attachments/assets/a88c56a7-f20b-432a-926c-0184194225b4" />
+### 方式二：构建 macOS 一键 App
 
-Tiny Python helper that enables Chrome's built-in AI features by patching your local profile data (`variations_country`, `variations_permanent_consistency_country`, and `is_glic_eligible`)—no browser flags required.
+```bash
+cd source
+./build-macos-self-contained-app.sh
+```
 
-## ✅ Requirements
-- Python `3.13+` (see `.python-version` / `pyproject.toml`)
-- Google Chrome installed (Stable/Canary/Dev/Beta)
+构建完成后会在 `~/Applications` 生成 `Enable Chrome AI.app`。
 
-## ⚡️ Quick Start (uv)
-1. Install uv (once):
-   - Windows: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
-   - macOS & Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
-   - See [uv installation docs](https://docs.astral.sh/uv/getting-started/installation/) for more options.
-2. Install deps (creates venv automatically): `uv sync`.
-3. Run the script: `uv run main.py`.
-4. Chrome will close while patching; after it restarts, press Enter to finish.
+### 方式三：直接下载 App（推荐普通用户）
 
-## ⚡️ Quick Start (pip)
-1. Create and activate a venv.
-2. Install deps: `python -m pip install psutil`.
-3. Run: `python main.py`.
+1. 打开仓库的 Release 页面下载 `Enable Chrome AI.app.zip`：  
+   <https://github.com/conscioustime/enable-chrome-ai/releases/latest>
+2. 解压后将 `Enable Chrome AI.app` 拖到“应用程序”目录。
+3. 双击运行，按提示选择是否先关闭 Chrome。
 
-## 🔧 What Happens
-- Finds Chrome user data for Stable/Canary/Dev/Beta on Windows, macOS, and Linux.
-- Kills top-level Chrome processes to avoid file locks, then brings them back.
-- Sets all `is_glic_eligible` to `true` in `Local State` (recursive search).
-- Sets `variations_country` to `"us"` in `Local State`.
-- Sets `variations_permanent_consistency_country` to `["<version>", "us"]` in `Local State`.
-- Restarts any Chrome builds that were running before the patch.
+App 版说明：
 
-## ⚠️ Caveats / Known Limitations
-- The script expects `User Data/Local State` to exist; if it's missing, the run can fail (launch Chrome once to generate it).
-- Chrome restart only happens if the executable path can be detected from running processes.
-- On macOS, process detection is name-based (`Google Chrome*`) and may terminate more than just the "top-level" app process.
-- On Linux, process detection expects an executable name of `chrome`; if your build uses a different name, Chrome may not be closed (and files may remain locked).
+- 不需要单独安装 Python（自包含打包）。
+- 首次运行未签名应用时，可能需要“右键 -> 打开”确认一次。
+- 可能会弹出“控制 Terminal”的系统授权，请点“允许”（用于在 Terminal 中执行脚本）。
+- 建议使用拥有 Chrome 用户配置写权限的同一 macOS 用户运行。
 
-## 🛟 Notes
-- The script writes to your existing Chrome profile; back up `User Data` if you want a safety net.
-- Run as the same OS user who owns the Chrome profile to ensure write access.
-- Not affiliated with Google—use at your own risk.
+## 使用条件（网络 / 账号 / Chrome）
 
-## 📜 License
-Please credit this project when reposting or creating derivative works.
+由于该工具是为 `Gemini in Chrome` 侧边栏能力做本地配置修复，最终是否可用仍取决于 Google 服务侧条件与灰度策略。
 
-## 🙏 Acknowledgments
-- [show-copilot](https://github.com/hzkaai/show-copilot)
+- **网络与地区（重要）**：必须使用美国网络环境。若使用代理/🪜，请确认出口节点 `location` 为 `United States`，否则即使本地配置正确也可能不显示 Gemini in Chrome。
+- **账号与年龄**：需登录 Chrome 账号，通常要求 18 岁及以上。
+- **系统与浏览器**：建议使用 macOS / Windows + 最新版 Chrome。
+- **语言设置**：Chrome 语言建议设为 `English (United States)`。可仅针对 Chrome 修改：`Chrome 右上角 ⋮ -> Settings -> Languages -> Preferred languages -> Add languages -> English (United States) -> Move to top`，然后重启 Chrome。
+- **企业账号**：工作/学校账号可能需要管理员开启相关能力。
+- **灰度发布**：即使满足条件，也可能因 Google 分批放量而暂时不可见。
+
+说明：本项目主要修改本地 `Local State` 配置（如 `variations_country`、`is_glic_eligible`），不保证绕过服务端资格校验。
+
+## 源码说明
+
+仓库采用“根目录文档 + `source/` 实现代码”结构：
+
+- `source/main.py`：核心逻辑，负责定位 Chrome 配置、打补丁、可选关闭并重启 Chrome
+- `source/build-macos-self-contained-app.sh`：构建自包含 macOS `.app` 的脚本
+- `source/build-macos-app.sh`：轻量启动器 `.app` 打包脚本
+- `source/Chrome with Gemini.sh`：命令行一键启动脚本
+- `LICENSE`：开源许可证
+
+## 参考来源
+
+- 原始项目：<https://github.com/lcandy2/enable-chrome-ai/?tab=readme-ov-file>
+- Google 帮助（Use Gemini in Chrome）：<https://support.google.com/gemini/answer/16283624>
+- Google Chrome Enterprise 文档（Gemini in Chrome）：<https://support.google.com/chrome/a/answer/16291696>

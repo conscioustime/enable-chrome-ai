@@ -20,7 +20,7 @@ if ! command -v sips >/dev/null 2>&1; then
 fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ICON_PNG="${ICON_PNG:-$SCRIPT_DIR/Gemini_Generated_Image_wnykobwnykobwnyk.png}"
+ICON_PNG="${ICON_PNG:-$SCRIPT_DIR/app-icon-rounded.png}"
 if [[ ! -f "$ICON_PNG" ]]; then
   echo "Icon png not found: $ICON_PNG" >&2
   exit 1
